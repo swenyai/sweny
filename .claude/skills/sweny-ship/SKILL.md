@@ -5,14 +5,11 @@ description: The SWEny delivery loop, from picking the next item on the tracking
 
 # sweny-ship
 
-One loop, run the same way every time. The plan lives in the tracking issue; the bus says who is doing what; git and npm are the proof.
+One loop, run the same way every time. The plan lives in the tracking issue; git and npm are the proof. Lasting rules live in the instruction files (`CLAUDE.md` and this skill); short-lived orders, locks and questions between agents go in `.agentbus/` per the agentbus skill.
 
 ## 0. Orient (every session)
 
 ```bash
-export AGENTBUS_AGENT=claude-sweny-brain      # lanes: claude-sweny-lane-<issue>, pass --as on every call
-agentbus join --tool claude --model <model> --branch "$(git branch --show-current)" --role "<what you own>"
-agentbus inbox; agentbus claims
 gh issue view 366 -R swenyai/sweny           # the plan: phases, unchecked items, deferred list
 gh pr list -R swenyai/sweny --state open
 ```
@@ -23,7 +20,7 @@ Pick the next unchecked item in the current phase. Anything labelled `deferred` 
 
 **The dev machine is shared and often overloaded. No local test suites, builds, or tsc runs, by anyone. CI is the test gate.** Keep 2 to 3 lanes in flight at most.
 
-Every brief carries: the issue number and "read it first"; `git fetch origin && git checkout -b <branch> origin/main` in an isolated worktree; the agentbus name, `read --topic ruling`, and claims before edits; **test-first** (write the failing spec and the fix; CI proves both); push, open the PR, and wait for `gh pr checks <pr> --watch`, fixing red CI from the logs (`gh run view <id> --log-failed`); PR title, `Closes #N`, the Claude Code footer; **do not merge**; a handoff post on topic `landing`; a Findings section for anything out of scope (reported, not fixed). Lanes never widen scope.
+Every brief carries: the issue number and "read it first"; `git fetch origin && git checkout -b <branch> origin/main` in an isolated worktree; the lane's name in `.agentbus/` (`claude-sweny-lane-<issue>`; the brain is `claude-sweny-brain`), and to follow the agentbus skill; **test-first** (write the failing spec and the fix; CI proves both); push, open the PR, and wait for `gh pr checks <pr> --watch`, fixing red CI from the logs (`gh run view <id> --log-failed`); PR title, `Closes #N`, the Claude Code footer; **do not merge**; a handoff in its final report; a Findings section for anything out of scope (reported, not fixed). Lanes never widen scope.
 
 Tier: sonnet for code to a clear spec, opus for security, executor semantics, or anything adversarial.
 
@@ -77,6 +74,6 @@ Generated brand assets (never generate locally): `assets/demo.svg` is checked by
 ## 5. Close the loop
 
 - Tick the item in #366 (`gh issue view 366 --json body -q .body`, edit, `gh issue edit 366 --body-file`).
-- `agentbus post "<pr> landed <sha>: <what changed>" --kind done --topic landing`; `agentbus ctx set baseline_sha <sha>`.
-- A lesson that will matter next month goes to memory; a gap in this loop goes into this file.
+- Answer the asks addressed to you and release your locks in `.agentbus/` (agentbus skill).
+- A lasting rule goes into `CLAUDE.md`; a gap in this loop goes into this file.
 - Tell the owner: what shipped (version), what is next, what needs their decision. Short.
